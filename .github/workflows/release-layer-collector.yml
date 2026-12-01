@@ -1,4 +1,4 @@
-name: Build Collector Layer
+name: "Release Collector Lambda layer"
 
 on:
   workflow_dispatch:
