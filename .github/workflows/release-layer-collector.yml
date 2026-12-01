@@ -1,27 +1,35 @@
-name: "Release Collector Lambda layer"
+name: Release Collector Lambda Layer
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-layer:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
         architecture:
           - amd64
-          - arm64
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: ./.github/actions/build-collector-layer
+      - name: Build collector layer
         id: build
+        uses: ./.github/actions/build-collector-layer
         with:
           architecture: ${{ matrix.architecture }}
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload layer artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: opentelemetry-collector-layer-${{ matrix.architecture }}.zip
+          name: opentelemetry-collector-layer-${{ matrix.architecture }}
           path: ${{ steps.build.outputs.artifact-path }}
+          if-no-files-found: error
+          retention-days: 30
